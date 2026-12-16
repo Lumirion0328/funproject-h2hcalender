@@ -317,13 +317,22 @@
   }
   .detail-countdown{ padding:10px 0; border-top:1px solid var(--bg-alt); }
   .detail-countdown .detail-label{ display:block; width:auto; margin-bottom:8px; }
-  .cd-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
-  .cd-item{ text-align:center; min-width:0; }
-  .cd-box{
-    background: var(--bg-alt); border:1px solid var(--line); border-radius: var(--radius-sm);
-    padding:8px 2px; font-family:'Baloo 2', sans-serif; font-size:1.4rem; font-weight:700; line-height:1.2;
+  .cd-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+  .cd-item{ position:relative; text-align:center; min-width:0; }
+  .cd-item:not(:last-child)::after{
+    content:':'; position:absolute; right:-9px; top:10px;
+    font-size:1.2rem; font-weight:800; line-height:1.2; color: var(--text-faint);
   }
-  .cd-lbl{ font-size:0.68rem; color: var(--text-faint); font-weight:600; margin-top:4px; }
+  .cd-box{
+    background: linear-gradient(160deg, var(--accent-a), var(--accent-b)); color:#fff;
+    border-radius:12px; padding:10px 2px; box-shadow: 0 4px 12px rgba(10,95,201,0.25);
+    font-family:'Baloo 2', sans-serif; font-size:1.5rem; font-weight:700; line-height:1.1;
+    font-variant-numeric: tabular-nums;
+  }
+  .cd-lbl{
+    margin-top:6px; font-size:0.64rem; font-weight:700; color: var(--text-dim);
+    text-transform:uppercase; letter-spacing:.05em;
+  }
   .detail-admin{ margin-top:14px; padding-top:12px; border-top:1px solid var(--line); }
   .detail-admin .modal-actions{ margin-top:0; align-items:center; }
   .detail-confirm-text{ flex:1; font-size:0.8rem; color: var(--text-dim); }
