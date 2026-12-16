@@ -83,6 +83,48 @@ const lEmail = document.getElementById('lEmail');
 const lPass = document.getElementById('lPass');
 const loginError = document.getElementById('loginError');
 
+// ZONA WAKTU
+const TIMEZONES = {
+  WIB:  { offset: 420, name: 'WIB — Jakarta (UTC+7)' },
+  WITA: { offset: 480, name: 'WITA — Makassar (UTC+8)' },
+  WIT:  { offset: 540, name: 'WIT — Jayapura (UTC+9)' },
+  JST:  { offset: 540, name: 'JST — Tokyo (UTC+9)' },
+  KST:  { offset: 540, name: 'KST — Seoul (UTC+9)' },
+  UTC:  { offset: 0,   name: 'UTC (UTC+0)' },
+};
+
+/** Waktu mulai acara dalam milidetik UTC (null kalau tidak ada jam). Jadwal lama tanpa zona dianggap WIB. */
+function eventInstant(e, dateStr){
+  if(!e.time || e.time === '-') return null;
+  const [y, m, d] = (dateStr || e.date).split('-').map(Number);
+  const [H, M] = e.time.split(':').map(Number);
+  const off = (TIMEZONES[e.tz] || TIMEZONES.WIB).offset;
+  return Date.UTC(y, m - 1, d, H, M) - off * 60000;
+}
+
+/** Format jam 12-jam, contoh "7:00 PM". */
+function fmt12(H, M){
+  return `${H % 12 || 12}:${String(M).padStart(2, '0')} ${H >= 12 ? 'PM' : 'AM'}`;
+}
+
+/** Info jam acara: teks di zona acara + teks di zona perangkat (null kalau zonanya sama). */
+function timeInfo(e, dateStr){
+  const ms = eventInstant(e, dateStr);
+  if(ms === null) return null;
+  const date = dateStr || e.date;
+  const zone = TIMEZONES[e.tz] ? e.tz : 'WIB';
+  const [H, M] = e.time.split(':').map(Number);
+  const local = new Date(ms);
+  let localText = null;
+  if(-local.getTimezoneOffset() !== TIMEZONES[zone].offset){
+    localText = fmt12(local.getHours(), local.getMinutes());
+    if(fmtDate(local) !== date){
+      localText += `, ${DAY_NAMES[local.getDay()]} ${local.getDate()} ${MONTH_NAMES[local.getMonth()].slice(0, 3)}`;
+    }
+  }
+  return { ms, eventText: `${fmt12(H, M)} ${zone}`, localText };
+}
+
 // DARK MODE
 const themeBtn = document.getElementById('themeBtn');
 
@@ -184,6 +226,8 @@ const fCat = document.getElementById('fCat');
 const fMeta = document.getElementById('fMeta');
 const fSource = document.getElementById('fSource');
 const fTempat = document.getElementById('fTempat');
+const fTz = document.getElementById('fTz');
+const tzWrap = document.getElementById('tzWrap');
 const fRepeat = document.getElementById('fRepeat');
 const fRepeatUntil = document.getElementById('fRepeatUntil');
 const repeatGroup = document.getElementById('repeatGroup');
@@ -195,6 +239,11 @@ const formError = document.getElementById('formError');
 function populateCatSelect(){
   fCat.innerHTML = Object.entries(CATS).map(([key,c]) => `<option value="${key}">${c.label}</option>`).join('');
 }
+
+fTz.innerHTML = Object.entries(TIMEZONES).map(([key, z]) => `<option value="${key}">${z.name}</option>`).join('');
+function updateTzUI(){ tzWrap.style.display = fTime.value ? '' : 'none'; }
+fTime.addEventListener('input', updateTzUI);
+function lastTz(){ try{ return localStorage.getItem('h2h-last-tz'); }catch(e){ return null; } }
 
 const MAX_REPEAT = 60;
 
@@ -261,6 +310,10 @@ function openModal(index = null){
     fSource.value = e.source || '';
     editingId = e.id;
   }
+  fTz.value = index !== null
+    ? (TIMEZONES[EVENTS[index].tz] ? EVENTS[index].tz : 'WIB')
+    : (TIMEZONES[lastTz()] ? lastTz() : 'WIB');
+  updateTzUI();
   fRepeat.value = 'none';
   fRepeatUntil.value = '';
   updateRepeatUI();
@@ -320,6 +373,34 @@ function closeModal(){
 
 const detailOverlay = document.getElementById('detailOverlay');
 
+let detailTimer = null;
+
+function stopCountdown(){
+  if(detailTimer){ clearInterval(detailTimer); detailTimer = null; }
+}
+
+/** Hitung mundur di pop-up detail (disembunyikan kalau tidak ada jam atau acara sudah lewat). */
+function startCountdown(ms){
+  stopCountdown();
+  const wrap = document.getElementById('detailCountdown');
+  if(ms === null || ms <= Date.now()){ wrap.style.display = 'none'; return; }
+  wrap.style.display = '';
+  const tick = () => {
+    const diff = ms - Date.now();
+    if(diff <= 0){ wrap.style.display = 'none'; stopCountdown(); return; }
+    const sec = Math.floor(diff / 1000);
+    const pad = (n) => String(n).padStart(2, '0');
+    document.getElementById('cdD').textContent = pad(Math.floor(sec / 86400));
+    document.getElementById('cdH').textContent = pad(Math.floor(sec % 86400 / 3600));
+    document.getElementById('cdM').textContent = pad(Math.floor(sec % 3600 / 60));
+    document.getElementById('cdS').textContent = pad(sec % 60);
+  };
+  tick();
+  detailTimer = setInterval(tick, 1000);
+}
+
+let detailId = null;
+
 /** Buka pop-up Detail Acara (tanggal, jam, tempat, keterangan, sumber, embed sosmed). */
 function openDetail(index){
   const e = EVENTS[index];
@@ -331,7 +412,12 @@ function openDetail(index){
   document.getElementById('detailTitle').textContent = e.title;
   document.getElementById('detailDate').textContent =
     `${DAY_NAMES[dateObj.getDay()]}, ${d} ${MONTH_NAMES[m-1]} ${y}`;
-  document.getElementById('detailTime').textContent = (!e.time || e.time === '-') ? 'TBA' : e.time;
+  const ti = timeInfo(e, displayDate);
+  document.getElementById('detailTime').textContent = ti ? ti.eventText : 'TBA';
+  const pill = document.getElementById('detailTimeLocal');
+  pill.style.display = ti && ti.localText ? '' : 'none';
+  pill.textContent = ti && ti.localText ? `${ti.localText} (waktumu)` : '';
+  startCountdown(ti ? ti.ms : null);
 
   document.getElementById('detailModalBox').style.borderTop = `5px solid ${c.color}`;
 
@@ -361,15 +447,46 @@ function openDetail(index){
   }
   renderEmbed(isSafeUrl ? e.source : null);
 
+  detailId = e.id;
+  document.getElementById('detailAdmin').style.display = isAdmin ? '' : 'none';
+  document.getElementById('detailConfirmText').textContent =
+    e.cat === 'birthday' ? 'Hapus jadwal ini? (hilang di semua tahun)' : 'Hapus jadwal ini?';
+  resetDetailConfirm();
+
   detailOverlay.classList.add('show');
 }
 
 /** Tutup pop-up Detail Acara. */
 function closeDetail(){
+  stopCountdown();
   detailOverlay.classList.remove('show');
 }
 document.getElementById('detailClose').onclick = closeDetail;
 detailOverlay.addEventListener('click', (e) => { if(e.target === detailOverlay) closeDetail(); });
+
+/** Tombol Edit/Hapus di pop-up detail (khusus admin); hapus memakai konfirmasi inline, bukan dialog browser. */
+function resetDetailConfirm(){
+  document.getElementById('detailAdminActions').style.display = '';
+  document.getElementById('detailConfirm').style.display = 'none';
+}
+document.getElementById('detailEdit').onclick = () => {
+  if(!isAdmin) return;
+  const idx = EVENTS.findIndex(x => x.id === detailId);
+  if(idx < 0) return;
+  closeDetail();
+  openModal(idx);
+};
+document.getElementById('detailDelete').onclick = () => {
+  document.getElementById('detailAdminActions').style.display = 'none';
+  document.getElementById('detailConfirm').style.display = 'flex';
+};
+document.getElementById('detailConfirmNo').onclick = resetDetailConfirm;
+document.getElementById('detailConfirmYes').onclick = () => {
+  if(!isAdmin || !detailId) return;
+  db.collection("events").doc(detailId).delete()
+    .then(closeDetail)
+    .catch((err) => { document.getElementById('detailConfirmText').textContent = 'Gagal menghapus: ' + err.message; });
+};
 
 document.getElementById('addBtn').onclick = () => openModal(null);
 document.getElementById('modalCancel').onclick = closeModal;
@@ -404,9 +521,11 @@ document.getElementById('modalSave').onclick = () => {
       return;
     }
   }
+  if(fTime.value){ try{ localStorage.setItem('h2h-last-tz', fTz.value); }catch(e){} }
   const data = {
     date: fDate.value,
     time: fTime.value || '-',
+    tz: fTime.value ? fTz.value : '',
     cat: fCat.value,
     title: fTitle.value.trim(),
     tempat: fTempat.value.trim(),
@@ -649,7 +768,7 @@ function renderList(){
         <button onclick="changeMonth(1)">›</button>
       </div>
     </div>`;
-  const evs = monthFilteredEvents().slice().sort((a,b)=> a.date.localeCompare(b.date) || (a.time||'').localeCompare(b.time||''));
+  const evs = monthFilteredEvents().slice().sort((a,b)=> a.date.localeCompare(b.date) || ((eventInstant(a) ?? -1e18) - (eventInstant(b) ?? -1e18)));
   const groups = {};
   evs.forEach(e=>{
     groups[e.date] = groups[e.date] || [];
@@ -667,7 +786,8 @@ function renderList(){
     const rows = groups[dateStr].map(e => {
       const c = CATS[e.cat];
       const idx = e._idx;
-      const timeLabel = (!e.time || e.time === '-') ? '' : e.time;
+      const ti = timeInfo(e);
+      const timeLabel = ti ? ti.eventText + (ti.localText ? ` · ${ti.localText} (waktumu)` : '') : '';
       const adminActions = isAdmin ? `
         <div class="event-actions list-row-actions">
           <button onclick="event.stopPropagation(); openModal(${idx})" title="Edit">✎</button>
