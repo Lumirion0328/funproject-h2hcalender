@@ -102,9 +102,9 @@ function eventInstant(e, dateStr){
   return Date.UTC(y, m - 1, d, H, M) - off * 60000;
 }
 
-/** Format jam 12-jam, contoh "7:00 PM". */
-function fmt12(H, M){
-  return `${H % 12 || 12}:${String(M).padStart(2, '0')} ${H >= 12 ? 'PM' : 'AM'}`;
+/** Format jam 24-jam, contoh "19:00". */
+function fmtClock(H, M){
+  return `${String(H).padStart(2, '0')}:${String(M).padStart(2, '0')}`;
 }
 
 /** Info jam acara: teks di zona acara + teks di zona perangkat (null kalau zonanya sama). */
@@ -117,12 +117,12 @@ function timeInfo(e, dateStr){
   const local = new Date(ms);
   let localText = null;
   if(-local.getTimezoneOffset() !== TIMEZONES[zone].offset){
-    localText = fmt12(local.getHours(), local.getMinutes());
+    localText = fmtClock(local.getHours(), local.getMinutes());
     if(fmtDate(local) !== date){
       localText += `, ${DAY_NAMES[local.getDay()]} ${local.getDate()} ${MONTH_NAMES[local.getMonth()].slice(0, 3)}`;
     }
   }
-  return { ms, eventText: `${fmt12(H, M)} ${zone}`, localText };
+  return { ms, eventText: `${fmtClock(H, M)} ${zone}`, localText };
 }
 
 // DARK MODE
