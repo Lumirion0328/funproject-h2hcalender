@@ -309,6 +309,24 @@
   }
   .btn-cancel{ background: var(--bg-alt); color: var(--text-dim); }
   .btn-save{ background: linear-gradient(100deg, var(--accent-a), var(--accent-b)); color:#fff; }
+  .btn-danger{ background: linear-gradient(100deg, #e05a5a, #b23b3b); color:#fff; }
+  .detail-time-wrap{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  .time-pill{
+    padding:3px 10px; border-radius:999px; font-size:0.78rem; font-weight:600;
+    background: var(--bg-alt); border:1px solid var(--accent-a); color: var(--text);
+  }
+  .detail-countdown{ padding:10px 0; border-top:1px solid var(--bg-alt); }
+  .detail-countdown .detail-label{ display:block; width:auto; margin-bottom:8px; }
+  .cd-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  .cd-item{ text-align:center; min-width:0; }
+  .cd-box{
+    background: var(--bg-alt); border:1px solid var(--line); border-radius: var(--radius-sm);
+    padding:8px 2px; font-family:'Baloo 2', sans-serif; font-size:1.4rem; font-weight:700; line-height:1.2;
+  }
+  .cd-lbl{ font-size:0.68rem; color: var(--text-faint); font-weight:600; margin-top:4px; }
+  .detail-admin{ margin-top:14px; padding-top:12px; border-top:1px solid var(--line); }
+  .detail-admin .modal-actions{ margin-top:0; align-items:center; }
+  .detail-confirm-text{ flex:1; font-size:0.8rem; color: var(--text-dim); }
   .modal-note{ font-size:0.72rem; color: var(--text-faint); margin-top:4px; }
 
   /* Modal Monitor Traffic */
