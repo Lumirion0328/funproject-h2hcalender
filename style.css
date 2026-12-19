@@ -326,8 +326,8 @@
   .cd-box{
     background: linear-gradient(160deg, var(--accent-a), var(--accent-b)); color:#fff;
     border-radius:12px; padding:10px 2px; box-shadow: 0 4px 12px rgba(10,95,201,0.25);
-    font-family:'Baloo 2', sans-serif; font-size:1.5rem; font-weight:700; line-height:1.1;
-    font-variant-numeric: tabular-nums;
+    font-family:'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    font-size:1.4rem; font-weight:700; line-height:1.15; letter-spacing:-0.02em;
   }
   .cd-lbl{
     margin-top:6px; font-size:0.64rem; font-weight:700; color: var(--text-dim);
