@@ -410,6 +410,9 @@ function openDetail(index){
   const [y, m, d] = displayDate.split('-').map(Number);
   const dateObj = new Date(y, m - 1, d);
   document.getElementById('detailTitle').textContent = e.title;
+  const catEl = document.getElementById('detailCat');
+  catEl.textContent = c.label;
+  catEl.style.background = c.color;
   document.getElementById('detailDate').textContent =
     `${DAY_NAMES[dateObj.getDay()]}, ${d} ${MONTH_NAMES[m-1]} ${y}`;
   const ti = timeInfo(e, displayDate);
