@@ -18,10 +18,14 @@ const auth = firebase.auth();
 
 /** Kategori acara: kunci = disimpan di Firestore, label = teks tampilan, color = warna tema (CSS var). */
 const CATS = {
-  broadcast: { label: 'Siaran', color: 'var(--red)' },
-  event:     { label: 'Event', color: 'var(--accent-a)' },
-  release:   { label: 'Rilis', color: 'var(--gold)' },
-  birthday:  { label: 'Birthday', color: 'var(--green)' },
+  broadcast: { label: 'Siaran/Konten',   color: '#73C9B0' },
+  event:     { label: 'Event',           color: '#78B7E8' },
+  festival:  { label: 'Festival',        color: '#B69AE5' },
+  award:     { label: 'Award',           color: '#E9BE63' },
+  release:   { label: 'Comeback',        color: '#E85B83' },
+  promotion: { label: 'Promotion',       color: '#F28E9B' },
+  listening: { label: 'Listening Party', color: '#83B9C9' },
+  birthday:  { label: 'Member Birthday', color: '#F2A8D5' },
 };
 
 const MONTH_NAMES = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
@@ -622,6 +626,10 @@ trafficOverlay.addEventListener('click', (e) => { if(e.target === trafficOverlay
 // FILTER DATA & CHIP KATEGORI
 const filterRow = document.getElementById('filterRow');
 
+// Legenda kategori (sidebar) dibuat dari CATS supaya selalu sama dengan chip & form
+document.getElementById('legendList').innerHTML = Object.values(CATS)
+  .map(c => `<div class="legend-item"><i style="background:${c.color}"></i> ${c.label}</div>`).join('');
+
 /** Render ulang chip filter kategori (Semua + tiap kategori) sesuai state activeCats. */
 function renderChips(){
   filterRow.innerHTML = '';
@@ -724,7 +732,7 @@ function renderMonth(){
       const idx = e._idx;
       const badge = badgeFor(e);
       const badgeHTML = badge ? `<span class="day-pill-badge">${badge}</span>` : '';
-      return `<div class="day-pill" style="background:color-mix(in srgb, ${cat.color} 65%, var(--mix-base))" onclick="event.stopPropagation(); openDetail(${idx})" title="${escapeHTML(e.title)}">${badgeHTML}<span class="day-pill-text">${escapeHTML(e.title)}</span></div>`;
+      return `<div class="day-pill" style="background:color-mix(in srgb, ${cat.color} var(--pill-mix), var(--mix-base))" onclick="event.stopPropagation(); openDetail(${idx})" title="${escapeHTML(e.title)}">${badgeHTML}<span class="day-pill-text">${escapeHTML(e.title)}</span></div>`;
     }).join('');
     const extraHTML = extra > 0 ? `<div class="day-pill-more">+${extra} lainnya</div>` : '';
     cell.innerHTML = `<span class="day-num">${c.day}</span>
@@ -797,7 +805,7 @@ function renderList(){
           <button class="danger" onclick="event.stopPropagation(); deleteEvent(${idx})" title="Hapus">✕</button>
         </div>` : '';
       return `
-      <div class="list-row" style="background:color-mix(in srgb, ${c.color} 70%, var(--mix-base)); cursor:pointer;" onclick="openDetail(${idx})">
+      <div class="list-row" style="background:color-mix(in srgb, ${c.color} var(--pill-mix), var(--mix-base)); cursor:pointer;" onclick="openDetail(${idx})">
         <div class="list-row-body">
           ${timeLabel ? `<div class="list-row-time">${timeLabel}</div>` : ''}
           <div class="list-row-title">${escapeHTML(e.title)}</div>
