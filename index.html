@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=38">
+<link rel="stylesheet" href="style.css?v=39">
 <!-- Firebase SDK -->
 <script src="https://www.gstatic.com/firebasejs/10.1.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.1.0/firebase-firestore-compat.js"></script>
@@ -83,10 +83,7 @@
 
   <div class="panel side-panel">
     <h3 class="display">Kategori</h3>
-    <div class="legend-item"><i style="background:var(--red)"></i> Siaran / Konten</div>
-    <div class="legend-item"><i style="background:var(--gold)"></i> Rilis / Comeback</div>
-      <div class="legend-item"><i style="background:var(--blue)"></i> Event</div>
-    <div class="legend-item"><i style="background:var(--green)"></i> Member Birthday</div>
+    <div id="legendList"></div>
     <h3 class="display" style="margin-top:22px;">Upcoming Schedule</h3>
     <div id="upcomingList"></div>
   </div>
@@ -235,6 +232,6 @@
   </div>
 </div>
 
-<script src="app.js?v=41"></script>
+<script src="app.js?v=42"></script>
 </body>
 </html>
