@@ -623,37 +623,35 @@ trafficBtn.onclick = openTraffic;
 document.getElementById('trafficClose').onclick = () => trafficOverlay.classList.remove('show');
 trafficOverlay.addEventListener('click', (e) => { if(e.target === trafficOverlay) trafficOverlay.classList.remove('show'); });
 
-// FILTER DATA & CHIP KATEGORI
-const filterRow = document.getElementById('filterRow');
+// FILTER DATA & LEGENDA KATEGORI
+/** Render legenda kategori di sidebar; tiap blok bisa diklik untuk memfilter jadwal (state: activeCats). */
+function renderLegend(){
+  const list = document.getElementById('legendList');
+  const keys = Object.keys(CATS);
+  list.innerHTML = '';
 
-// Legenda kategori (sidebar) dibuat dari CATS supaya selalu sama dengan chip & form
-document.getElementById('legendList').innerHTML = Object.values(CATS)
-  .map(c => `<div class="legend-item" style="background:${c.color}">${c.label}</div>`).join('');
-
-/** Render ulang chip filter kategori (Semua + tiap kategori) sesuai state activeCats. */
-function renderChips(){
-  filterRow.innerHTML = '';
-  const allChip = document.createElement('div');
-  allChip.className = 'chip chip-fill chip-all' + (activeCats.size === Object.keys(CATS).length ? ' active' : '');
-  allChip.textContent = 'Semua';
-  allChip.onclick = () => { activeCats = new Set(Object.keys(CATS)); renderChips(); renderAll(); };
-  filterRow.appendChild(allChip);
+  const allItem = document.createElement('div');
+  allItem.className = 'legend-item legend-all' + (activeCats.size === keys.length ? ' active' : '');
+  allItem.textContent = 'Semua';
+  allItem.onclick = () => { activeCats = new Set(keys); renderLegend(); renderAll(); };
+  list.appendChild(allItem);
 
   Object.entries(CATS).forEach(([key, c]) => {
-    const chip = document.createElement('div');
-    chip.className = 'chip chip-fill' + (activeCats.has(key) ? ' active' : '');
-    chip.style.setProperty('--chipcolor', c.color);
-    chip.textContent = c.label;
-    chip.onclick = () => {
-      if(activeCats.has(key) && activeCats.size === 1){ activeCats = new Set(Object.keys(CATS)); }
-      else if(activeCats.size === Object.keys(CATS).length){ activeCats = new Set([key]); }
+    const item = document.createElement('div');
+    item.className = 'legend-item' + (activeCats.has(key) ? ' active' : '');
+    item.style.setProperty('--chipcolor', c.color);
+    item.textContent = c.label;
+    item.onclick = () => {
+      if(activeCats.has(key) && activeCats.size === 1){ activeCats = new Set(keys); }
+      else if(activeCats.size === keys.length){ activeCats = new Set([key]); }
       else if(activeCats.has(key)){ activeCats.delete(key); }
       else{ activeCats.add(key); }
-      renderChips(); renderAll();
+      renderLegend(); renderAll();
     };
-    filterRow.appendChild(chip);
+    list.appendChild(item);
   });
 }
+renderLegend();
 
 /** Acara untuk panel Upcoming: sembunyikan yang sudah lewat, kecuali Birthday (berulang tiap tahun). */
 function filteredEvents(){
@@ -942,7 +940,6 @@ db.collection("events").onSnapshot((querySnapshot) => {
   querySnapshot.forEach((doc) => {
     EVENTS.push({ id: doc.id, ...doc.data() });
   });
-  renderChips();
   renderAll();
 });
 
@@ -956,7 +953,6 @@ document.getElementById('refreshBtn').onclick = () => {
       querySnapshot.forEach((doc) => {
         EVENTS.push({ id: doc.id, ...doc.data() });
       });
-      renderChips();
       renderAll();
     })
     .catch((err) => {
