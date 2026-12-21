@@ -628,22 +628,22 @@ const filterRow = document.getElementById('filterRow');
 
 // Legenda kategori (sidebar) dibuat dari CATS supaya selalu sama dengan chip & form
 document.getElementById('legendList').innerHTML = Object.values(CATS)
-  .map(c => `<div class="legend-item"><i style="background:${c.color}"></i> ${c.label}</div>`).join('');
+  .map(c => `<div class="legend-item" style="background:${c.color}">${c.label}</div>`).join('');
 
 /** Render ulang chip filter kategori (Semua + tiap kategori) sesuai state activeCats. */
 function renderChips(){
   filterRow.innerHTML = '';
   const allChip = document.createElement('div');
-  allChip.className = 'chip' + (activeCats.size === Object.keys(CATS).length ? ' active' : '');
-  allChip.innerHTML = `<span class="dot" style="background:linear-gradient(100deg,var(--accent-a),var(--accent-b))"></span> Semua`;
+  allChip.className = 'chip chip-fill chip-all' + (activeCats.size === Object.keys(CATS).length ? ' active' : '');
+  allChip.textContent = 'Semua';
   allChip.onclick = () => { activeCats = new Set(Object.keys(CATS)); renderChips(); renderAll(); };
   filterRow.appendChild(allChip);
 
   Object.entries(CATS).forEach(([key, c]) => {
     const chip = document.createElement('div');
-    chip.className = 'chip' + (activeCats.has(key) ? ' active' : '');
-    chip.style.setProperty('--dotcolor', c.color);
-    chip.innerHTML = `<span class="dot" style="background:${c.color}"></span> ${c.label}`;
+    chip.className = 'chip chip-fill' + (activeCats.has(key) ? ' active' : '');
+    chip.style.setProperty('--chipcolor', c.color);
+    chip.textContent = c.label;
     chip.onclick = () => {
       if(activeCats.has(key) && activeCats.size === 1){ activeCats = new Set(Object.keys(CATS)); }
       else if(activeCats.size === Object.keys(CATS).length){ activeCats = new Set([key]); }
