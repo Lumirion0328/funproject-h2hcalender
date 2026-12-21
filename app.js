@@ -20,7 +20,7 @@ const auth = firebase.auth();
 const CATS = {
   broadcast: { label: 'Siaran/Konten',   color: '#73C9B0' },
   event:     { label: 'Event',           color: '#78B7E8' },
-  festival:  { label: 'Festival',        color: '#B69AE5' },
+  festival:  { label: 'Music Festival',  color: '#B69AE5' },
   award:     { label: 'Award',           color: '#E9BE63' },
   release:   { label: 'Comeback',        color: '#E85B83' },
   promotion: { label: 'Promotion',       color: '#F28E9B' },
