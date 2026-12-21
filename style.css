@@ -132,24 +132,7 @@
   .filter-row-left{
     display:flex; gap:12px; flex-wrap:wrap; align-items:center; justify-content:space-between;
   }
-  .filter-row-chips{ display:flex; gap:8px; flex-wrap:wrap; }
   .filter-row-actions{ display:flex; gap:8px; align-items:center; flex-shrink:0; margin-left:auto; }
-  .chip{
-    border:1px solid var(--line); background: var(--card);
-    color: var(--text-dim); font-family:'Inter'; font-weight:600; font-size:0.8rem;
-    padding: 7px 14px; border-radius: 999px; cursor:pointer;
-    display:flex; align-items:center; gap:7px;
-    transition: border-color .15s ease, color .15s ease;
-  }
-  .chip:hover{ color: var(--text); }
-  /* Chip kategori: blok penuh warna kategori; yang tidak aktif dipudarkan */
-  .chip.chip-fill, .chip.chip-fill:hover, .chip.chip-fill.active{
-    background: var(--chipcolor); color: var(--chiptext, #16233b); border-color: transparent;
-  }
-  .chip.chip-fill{ opacity:0.4; }
-  .chip.chip-fill:hover{ opacity:0.75; }
-  .chip.chip-fill.active, .chip.chip-fill.active:hover{ opacity:1; }
-  .chip.chip-all{ --chipcolor: linear-gradient(100deg, var(--accent-a), var(--accent-b)); --chiptext:#fff; }
 
   main{ max-width: 1360px; margin: 30px auto 0; padding: 0 20px; display:grid; grid-template-columns: 1fr 300px; gap: 22px; align-items: start;}
   @media (max-width: 800px){ main{ grid-template-columns: 1fr; } .controls{ grid-template-columns: 1fr; } .filter-row{ grid-template-columns: 1fr; } }
@@ -248,7 +231,14 @@
   .list-row-actions{ margin-left:auto; flex-shrink:0; }
 
   .side-panel h3{ font-family:'Baloo 2'; font-size:1rem; margin-bottom:12px; }
-  .legend-item{ padding:7px 12px; border-radius:8px; font-size:0.82rem; font-weight:600; color:#16233b; margin-bottom:6px; }
+  .legend-item{
+    padding:7px 12px; border-radius:8px; margin-bottom:6px; cursor:pointer;
+    font-size:0.82rem; font-weight:600; color:#16233b;
+    background: var(--chipcolor); opacity:0.4; transition: opacity .15s ease;
+  }
+  .legend-item:hover{ opacity:0.75; }
+  .legend-item.active, .legend-item.active:hover{ opacity:1; }
+  .legend-item.legend-all{ --chipcolor: linear-gradient(100deg, var(--accent-a), var(--accent-b)); color:#fff; }
 
   footer{
     max-width: 1360px; margin: 46px auto 0; padding: 22px 20px 0;
@@ -431,5 +421,5 @@
   @media (hover: none) and (pointer: coarse){
     .month-nav button{ width:38px; height:38px; }
     .event-actions button{ width:32px; height:32px; }
-    .admin-btn, .add-btn, .view-toggle button, .chip{ min-height: 38px; }
+    .admin-btn, .add-btn, .view-toggle button{ min-height: 38px; }
   }
