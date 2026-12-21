@@ -141,9 +141,15 @@
     display:flex; align-items:center; gap:7px;
     transition: border-color .15s ease, color .15s ease;
   }
-  .chip .dot{ width:10px; height:10px; border-radius:3px; flex-shrink:0; }
-  .chip.active{ border-color: var(--dotcolor, var(--accent-a)); color: var(--text); }
   .chip:hover{ color: var(--text); }
+  /* Chip kategori: blok penuh warna kategori; yang tidak aktif dipudarkan */
+  .chip.chip-fill, .chip.chip-fill:hover, .chip.chip-fill.active{
+    background: var(--chipcolor); color: var(--chiptext, #16233b); border-color: transparent;
+  }
+  .chip.chip-fill{ opacity:0.4; }
+  .chip.chip-fill:hover{ opacity:0.75; }
+  .chip.chip-fill.active, .chip.chip-fill.active:hover{ opacity:1; }
+  .chip.chip-all{ --chipcolor: linear-gradient(100deg, var(--accent-a), var(--accent-b)); --chiptext:#fff; }
 
   main{ max-width: 1360px; margin: 30px auto 0; padding: 0 20px; display:grid; grid-template-columns: 1fr 300px; gap: 22px; align-items: start;}
   @media (max-width: 800px){ main{ grid-template-columns: 1fr; } .controls{ grid-template-columns: 1fr; } .filter-row{ grid-template-columns: 1fr; } }
@@ -242,8 +248,7 @@
   .list-row-actions{ margin-left:auto; flex-shrink:0; }
 
   .side-panel h3{ font-family:'Baloo 2'; font-size:1rem; margin-bottom:12px; }
-  .legend-item{ display:flex; align-items:center; gap:8px; font-size:0.82rem; color: var(--text-dim); margin-bottom:8px; }
-  .legend-item i{ width:14px; height:14px; border-radius:4px; flex-shrink:0; }
+  .legend-item{ padding:7px 12px; border-radius:8px; font-size:0.82rem; font-weight:600; color:#16233b; margin-bottom:6px; }
 
   footer{
     max-width: 1360px; margin: 46px auto 0; padding: 22px 20px 0;
