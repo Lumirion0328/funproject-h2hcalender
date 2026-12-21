@@ -141,7 +141,7 @@
     display:flex; align-items:center; gap:7px;
     transition: border-color .15s ease, color .15s ease;
   }
-  .chip .dot{ width:8px; height:8px; border-radius:50%; }
+  .chip .dot{ width:10px; height:10px; border-radius:3px; flex-shrink:0; }
   .chip.active{ border-color: var(--dotcolor, var(--accent-a)); color: var(--text); }
   .chip:hover{ color: var(--text); }
 
@@ -243,7 +243,7 @@
 
   .side-panel h3{ font-family:'Baloo 2'; font-size:1rem; margin-bottom:12px; }
   .legend-item{ display:flex; align-items:center; gap:8px; font-size:0.82rem; color: var(--text-dim); margin-bottom:8px; }
-  .legend-item i{ width:9px; height:9px; border-radius:50%; }
+  .legend-item i{ width:14px; height:14px; border-radius:4px; flex-shrink:0; }
 
   footer{
     max-width: 1360px; margin: 46px auto 0; padding: 22px 20px 0;
